@@ -7,8 +7,8 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "node node_modules/next/dist/bin/next dev -p 5000",
-    "build": "node node_modules/next/dist/bin/next build",
+    "dev": "node node_modules/next/dist/bin/next dev --webpack -p 5000",
+    "build": "node node_modules/next/dist/bin/next build --webpack",
     "start": "node node_modules/next/dist/bin/next start -p 5000",
     "setup-owner": "node scripts/setup-owner.js"
   },
