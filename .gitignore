@@ -1,0 +1,7 @@
+node_modules
+
+.next/
+account.sqlite3*
+.env
+.env.*
+WhatsApp Image *.jpeg

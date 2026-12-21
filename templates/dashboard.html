@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/stitchworks-180.png" />
+    <script src="js/install.js" defer></script>
+    <title>Stitchworks — Embroidery orders</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="js/challan.js" defer></script>
+    <script type="application/json" id="shop-profile">{{ profile|tojson }}</script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Stitchworks home">
+          <span class="brand-mark">✳</span>
+          <span>stitchworks<span class="brand-period">.</span></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-link active" data-page="overview"><span class="nav-icon">▦</span>Overview</button>
+          <button class="nav-link" data-page="invoices"><span class="nav-icon">✣</span>Orders<span class="nav-count" id="nav-invoice-count">0</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <form method="post" action="/logout" class="logout-form"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-button" aria-label="Sign out of Stitchworks">Sign out</button></form>
+          <div class="help-card">
+            <div class="help-icon">✳</div>
+            <strong>Need a hand?</strong>
+            <span>Keep each custom stitch, deadline, and payment in one place.</span>
+          </div>
+          <button id="install-app" class="install-app" type="button" aria-label="Install Stitchworks" title="Install Stitchworks">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-liwnecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V5H3v13h10M1 21h12m5-7v8m-4-4 4 4 4-4"/></svg>
+            <span>Install app</span>
+          </button>
+          <button class="profile-button" id="business-settings" aria-label="Business settings">
+            <span class="avatar">B</span>
+            <span class="profile-copy"><strong id="sidebar-business">Your business</strong><small>Business profile</small></span>
+            <span class="profile-menu">···</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="page-title">Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="today-label" id="today-label"></span>
+            <div class="document-buttons"><button class="button button-primary button-small" id="create-invoice-top"><span>＋</span> Create Invoice</button><button class="button button-primary button-small" data-create-challan><span>＋</span> Create Challan</button></div>
+          </div>
+        </header>
+
+        <section class="page-section" id="overview-page">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR STUDIO AT A GLANCE</p>
+              <h1>Made with care.<br class="mobile-break" /> Made to last<span class="heading-dot">.</span></h1>
+              <p class="subtitle">Keep custom embroidery orders, production, and payments on track.</p>
+            </div>
+            <div class="document-buttons"><button class="button button-primary" id="create-invoice"><span>＋</span> Create Invoice</button><button class="button button-primary" data-create-challan><span>＋</span> Create Challan</button></div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span>Total order value</span><span class="stat-icon purple">↗</span></div>
+              <strong class="stat-value" id="stat-invoiced">₹0</strong>
+              <span class="stat-note">Across all orders</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Awaiting payment</span><span class="stat-icon amber">◷</span></div>
+              <strong class="stat-value" id="stat-pending">₹0</strong>
+              <span class="stat-note"><span class="status-dot amber-dot"></span><span id="pending-count">0</span> orders to collect</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Collected</span><span class="stat-icon green">✓</span></div>
+              <strong class="stat-value" id="stat-paid">₹0</strong>
+              <span class="stat-note"><span class="status-dot green-dot"></span><span id="paid-count">0</span> orders paid</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Open jobs</span><span class="stat-icon blue">✳</span></div>
+              <strong class="stat-value" id="stat-count">0</strong>
+              <span class="stat-note">Not yet completed</span>
+            </article>
+          </div>
+
+          <section class="panel invoice-panel">
+            <div class="panel-heading">
+              <div><h2>Recent orders</h2><p>A quick look at your latest embroidery jobs.</p></div>
+              <button class="text-button" id="view-all">View all orders <span>→</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th><th>PRODUCTION</th><th>PAYMENT</th><th></th></tr></thead>
+                <tbody id="recent-invoices"></tbody>
+              </table>
+              <div class="empty-state" id="recent-empty">
+                <div class="empty-illustration">▤</div>
+                <strong>Your first custom order is a few clicks away</strong>
+                <p>Add the garment and embroidery details to get started.</p>
+                <div class="document-buttons"><button class="button button-outline" id="empty-create">Create Invoice</button><button class="button button-outline" data-create-challan>Create Challan</button></div>
+              </div>
+            </div>
+          </section>
+          <footer class="page-footer"><span>Made for the work you stitch.</span><span>Stitchworks <span class="footer-dot">●</span> Every order, in line.</span></footer>
+        </section>
+
+        <section class="page-section hidden" id="invoices-page">
+          <div class="list-page-heading">
+            <div><p class="eyebrow">ORDER MANAGEMENT</p><h1>Your orders<span class="heading-dot">.</span></h1><p class="subtitle">Follow every custom piece from new order to pickup.</p></div>
+            <div class="document-buttons"><button class="button button-primary" id="create-invoice-list"><span>＋</span> Create Invoice</button><button class="button button-primary" data-create-challan><span>＋</span> Create Challan</button></div>
+          </div>
+          <section class="panel all-invoices-panel">
+            <div class="list-toolbar">
+              <div class="panel-heading compact-heading"><div><h2>All orders <span class="muted-count" id="all-count">0</span></h2></div></div>
+              <div class="toolbar-controls">
+                <label class="search-box"><span>⌕</span><input id="invoice-search" type="search" placeholder="Search orders, customers, designs" aria-label="Search orders" /></label>
+                <select id="status-filter" aria-label="Filter by payment status"><option value="all">All payments</option><option value="draft">Quote</option><option value="sent">Awaiting</option><option value="paid">Paid</option></select>
+                <select id="production-filter" aria-label="Filter by production status"><option value="all">All production</option><option value="new">New</option><option value="in-progress">In production</option><option value="ready">Ready for pickup</option><option value="completed">Completed</option></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th><th>PRODUCTION</th><th>PAYMENT</th><th></th></tr></thead>
+                <tbody id="all-invoices"></tbody>
+              </table>
+              <div class="empty-state hidden" id="list-empty">
+                <div class="empty-illustration">⌕</div>
+                <strong id="list-empty-title">No orders yet</strong>
+                <p id="list-empty-copy">Orders you create will show up here.</p>
+                <div class="document-buttons"><button class="button button-outline" id="list-empty-create">Create Invoice</button><button class="button button-outline" data-create-challan>Create Challan</button></div>
+              </div>
+            </div>
+          </section>
+          <footer class="page-footer"><span>Made for the work you stitch.</span><span>Stitchworks <span class="footer-dot">●</span> Every order, in line.</span></footer>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="invoice-dialog">
+      <form class="modal-card invoice-form" id="invoice-form">
+        <div class="modal-heading">
+          <div><p class="eyebrow">EMBROIDERY ORDER</p><h2 id="form-title">Create Invoice</h2></div>
+          <button class="icon-button" type="button" data-close="invoice-dialog" aria-label="Close">×</button>
+        </div>
+        <div class="document-form-body">
+          <div class="form-grid">
+            <datalist id="saved-customers"></datalist>
+            <fieldset class="party-section bill-party full-field">
+              <legend>Bill customer details</legend>
+              <div class="party-grid">
+                <label class="field full-field"><span class="field-caption">Bill customer / firm name</span><input name="customer" list="saved-customers" required maxlength="100" placeholder="e.g. Keshav Arts" /></label>
+                <label class="field full-field">Customer address<textarea name="customerAddress" rows="2" maxlength="300" placeholder="Street, market, city, state"></textarea></label>
+                <label class="field">Customer GSTIN<input name="customerGstin" maxlength="20" placeholder="GST registration number" /></label>
+                <label class="field">Customer PAN<input name="customerPan" maxlength="10" placeholder="PAN" /></label>
+                <label class="field">Customer state<input name="customerState" maxlength="60" placeholder="e.g. Gujarat" /></label>
+                <label class="field">Customer city<input name="customerCity" maxlength="60" placeholder="e.g. Surat" /></label>
+              </div>
+            </fieldset>
+            <fieldset class="party-section challan-party full-field">
+              <legend>Challan customer details</legend>
+              <div class="party-section-heading">
+                <span>Enter a different recipient only when it differs from the bill customer.</span>
+                <button class="text-button copy-bill-party" id="copy-bill-party" type="button">Use bill customer details</button>
+              </div>
+              <div class="party-grid">
+                <label class="field"><span class="field-caption">Challan party name</span><input name="deliveryName" list="saved-customers" maxlength="100" placeholder="Recipient firm or person" /></label>
+                <label class="field full-field">Challan party address<textarea name="deliveryAddress" rows="2" maxlength="300" placeholder="Delivery address"></textarea></label>
+                <label class="field">Challan party GSTIN<input name="deliveryGstin" maxlength="20" placeholder="GST registration number" /></label>
+              </div>
+            </fieldset>
+            <label class="field"><span class="field-caption">Order number</span><input name="number" required maxlength="40" /></label>
+            <label class="field"><span class="field-caption">Challan number</span><input name="challanNumber" required maxlength="40" /></label>
+            <label class="field"><span class="field-caption">Bill number</span><input name="billNumber" required maxlength="40" /></label>
+            <label class="field"><span class="field-caption">Challan date</span><input name="challanDate" type="date" required /></label>
+            <label class="field"><span class="field-caption">Bill date</span><input name="billDate" type="date" required /></label>
+            <label class="field"><span class="field-caption">Production stage</span><select name="productionStatus" required><option value="new">New order</option><option value="in-progress">In production</option><option value="ready">Ready for pickup</option><option value="completed">Completed</option></select></label>
+          </div>
+          <div class="items-heading"><h3>Invoice / challan items</h3><span>Product codes, units, quantities, and rates</span></div>
+          <div id="line-items"></div>
+          <button class="add-item-button" id="add-item" type="button">＋ Add line item</button>
+          <div class="form-bottom">
+            <div class="tax-inputs">
+              <label class="field">Discount <span class="input-suffix"><input name="discountRate" type="number" min="0" max="100" step="0.01" value="0" /><span>%</span></span></label>
+              <label class="field">CGST <span class="input-suffix"><input name="cgstRate" type="number" min="0" max="100" step="0.01" value="0" /><span>%</span></span></label>
+              <label class="field">SGST <span class="input-suffix"><input name="sgstRate" type="number" min="0" max="100" step="0.01" value="0" /><span>%</span></span></label>
+            </div>
+            <div class="totals-box"><div><span>Sub total</span><strong id="subtotal-preview">₹0</strong></div><div><span>Discount</span><strong id="discount-preview">₹0</strong></div><div><span>CGST + SGST</span><strong id="tax-preview">₹0</strong></div><div class="grand-total"><span>Net amount</span><strong id="total-preview">₹0</strong></div><div><span>Round amount</span><strong id="round-preview">₹0</strong></div></div>
+          </div>
+          <label class="field notes-field">Remarks / invoice notes <span class="optional">(optional)</span><textarea name="notes" rows="2" maxlength="500" placeholder="Remarks, payment terms, or customer notes"></textarea></label>
+          <label class="field copy-type-field">Invoice copy<select name="copyType"><option value="Original">Original</option><option value="Duplicate">Duplicate</option><option value="Triplicate">Triplicate</option></select></label>
+        </div>
+        <div class="modal-actions"><button class="button button-outline" type="button" data-close="invoice-dialog">Cancel</button><button class="button button-soft" type="submit" name="saveAs" value="draft">Save as quote</button><button class="button button-primary" type="submit" name="saveAs" value="sent">Save order &amp; send bill</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="detail-dialog">
+      <div class="modal-card detail-card">
+        <div class="modal-heading"><div><p class="eyebrow">ORDER DETAILS</p><h2 id="detail-title">Order</h2></div><button class="icon-button" type="button" data-close="detail-dialog" aria-label="Close">×</button></div>
+        <div id="invoice-detail"></div>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="settings-dialog">
+      <form class="modal-card settings-card" id="settings-form" action="/profile" method="post">
+        <div class="modal-heading"><div><p class="eyebrow">YOUR STUDIO</p><h2>Shop profile</h2></div><button class="icon-button" type="button" data-close="settings-dialog" aria-label="Close">×</button></div>
+        <p class="settings-intro">These details appear on printed order bills.</p>
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="profile-fields">{% include "profile_fields.html" %}</div>
+        <div class="modal-actions"><button class="button button-outline" type="button" data-close="settings-dialog">Cancel</button><button class="button button-primary" type="submit">Save profile</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="install-help" aria-labelledby="install-title">
+      <form method="dialog" class="modal-card">
+        <div class="modal-heading"><h2 id="install-title">Install Stitchworks</h2><button class="icon-button" aria-label="Close">×</button></div>
+        <p id="install-steps"></p>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{% for key, label, limit in fields %}
+{% if key == 'bankName' %}<h3>Bank details</h3>{% endif %}
+<label class="field"><span class="field-caption">{{ label }}</span>
+{% if key == 'businessAddress' %}<textarea name="{{ key }}" required rows="2" maxlength="{{ limit }}">{{ profile.get(key, '') }}</textarea>
+{% else %}<input name="{{ key }}" type="{{ 'tel' if key == 'businessMobile' else 'text' }}" maxlength="{{ limit }}" required value="{{ profile.get(key, '') }}">{% endif %}
+</label>
+{% endfor %}

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Complete your profile · Stitchworks</title><link rel="stylesheet" href="/css/styles.css"></head>
+<body class="login-page"><main class="login-card onboarding-card">
+<div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>Stitchworks</div>
+<h1>Complete your shop profile</h1><p>Confirm your details once to start creating invoices and challans.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<div class="profile-fields">{% include "profile_fields.html" %}</div>
+<button class="button button-primary">Save and open dashboard</button></form>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="text-button">Sign out</button></form>
+</main>
+{% if not error %}<script>
+try {
+  const saved = JSON.parse(localStorage.getItem("billora.profile.v1") || "{}");
+  for (const field of document.querySelectorAll(".profile-fields [name]")) {
+    if (!field.value && typeof saved?.[field.name] === "string") field.value = saved[field.name];
+  }
+} catch { /* The profile can also be entered manually. */ }
+</script>{% endif %}
+</body></html>

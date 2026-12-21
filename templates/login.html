@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · Stitchworks</title><link rel="stylesheet" href="/css/styles.css"></head>
+<body class="login-page"><main class="login-card">
+<div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>Stitchworks</div>
+<h1>Welcome back</h1>
+<p>Sign in to manage your shop’s invoices and delivery challans.</p>
+<form method="post">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label class="field"><span class="field-caption">Username</span><input name="username" value="{{ request.form.get('username', '') }}" autocomplete="username" required></label>
+<label class="field"><span class="field-caption">Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<button class="button button-primary">Sign in</button>
+</form></main></body></html>
