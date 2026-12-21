@@ -3,11 +3,11 @@ import AccountPage from "../components/AccountPage";
 import ProfileFields from "../components/ProfileFields";
 import { current,redirectTo } from "../lib/session";
 import { readProfile } from "../lib/db";
-export function getServerSideProps({req,res}) {
+export async function getServerSideProps({req,res}) {
   res.setHeader("Cache-Control","no-store");
-  const session = current(req);
+  const session = await current(req);
   if (!session?.authenticated) return redirectTo("/login");
-  if (readProfile()) return redirectTo("/");
+  if (await readProfile()) return redirectTo("/");
   return {props:{csrf:session.csrf}};
 }
 export default function Profile({csrf}) {

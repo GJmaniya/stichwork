@@ -13,7 +13,9 @@
     "setup-owner": "node scripts/setup-owner.js"
   },
   "dependencies": {
+    "@aws-amplifygen3/db-js": "^1.0.0",
     "next": "^16.5.3",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

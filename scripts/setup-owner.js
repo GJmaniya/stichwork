@@ -1,9 +1,9 @@
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
-import { database } from "../lib/db.js";
+import { query } from "../lib/db.js";
 import { hashPassword } from "../lib/password.js";
-const db=database();
-if (db.prepare("SELECT id FROM owner WHERE id=1").get()) {
+
+if ((await query("SELECT id FROM stitchworks.owner WHERE id=1")).rows.length) {
   console.log("The shop owner account is already configured.");
 } else {
   let hidden=false;
@@ -18,7 +18,7 @@ if (db.prepare("SELECT id FROM owner WHERE id=1").get()) {
     const confirmation=await rl.question("");
     process.stdout.write("\n");
     if (!username || !password || password!==confirmation) throw new Error("Enter a username and matching nonempty passwords.");
-    db.prepare("INSERT INTO owner VALUES(1,?,?)").run(username,await hashPassword(password));
+    await query("INSERT INTO stitchworks.owner VALUES(1,$1,$2)", [username,await hashPassword(password)]);
     console.log("Owner account created.");
   } finally { rl.close(); }
 }

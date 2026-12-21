@@ -1,7 +1,7 @@
 import { postSession, revoke } from "../../lib/session";
-export default function handler(req,res) {
-  const session = postSession(req,res);
+export default async function handler(req,res) {
+  const session = await postSession(req,res);
   if (!session) return;
-  revoke(res,session);
+  await revoke(res,session);
   res.redirect(303,"/login");
 }

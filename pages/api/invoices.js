@@ -1,4 +1,4 @@
-import {database, readInvoices} from "../../lib/db";
+import {query, transaction, lockDocuments, documentField, readInvoices} from "../../lib/db";
 import {current, postSession} from "../../lib/session";
 
 function validDocument(doc) {
@@ -7,44 +7,40 @@ function validDocument(doc) {
     doc.items.every(item => item && typeof item.description === "string" && Number.isFinite(Number(item.quantity)) && Number.isFinite(Number(item.rate)));
 }
 
-export default function handler(req,res) {
+export default async function handler(req,res) {
   res.setHeader("Cache-Control","no-store");
   if (req.method === "GET") {
-    if (!current(req)?.authenticated) return res.status(401).end();
-    return res.json(readInvoices());
+    if (!(await current(req))?.authenticated) return res.status(401).end();
+    return res.json(await readInvoices());
   }
-  if (!postSession(req,res)) return;
+  if (!await postSession(req,res)) return;
   const {action,document:doc,id,revision} = req.body;
-  const db = database();
   if (action === "delete") {
-    const result = db.prepare("UPDATE sales_documents SET details=NULL,revision=revision+1 WHERE id=? AND revision=? AND details IS NOT NULL").run(id,revision);
-    return res.status(result.changes ? 200 : 409).json({ok:!!result.changes});
+    const result = await query("UPDATE stitchworks.sales_documents SET details=NULL,revision=revision+1 WHERE id=$1 AND revision=$2 AND details IS NOT NULL", [id,revision]);
+    return res.status(result.rowCount ? 200 : 409).json({ok:!!result.rowCount});
   }
   if (!["import","save"].includes(action) || !validDocument(doc)) return res.status(422).json({error:"Invalid sales document."});
   const {revision:unused,...record} = doc;
   const details = JSON.stringify(record);
+  const insert = "INSERT INTO stitchworks.sales_documents (id,revision,details) VALUES($1,1,$2) ON CONFLICT(id) DO NOTHING";
   if (action === "import") {
-    // Keep the first imported copy and never restore a previously deleted bill.
-    db.prepare("INSERT OR IGNORE INTO sales_documents VALUES(?,1,?)").run(record.id,details);
+    await query(insert, [record.id, details]);
     return res.json({ok:true});
   }
-  db.exec("BEGIN IMMEDIATE");
-  try {
+  const outcome = await transaction(async run => {
+    await lockDocuments(run);
     for (const field of ["number","billNumber","challanNumber"]) {
       if (!record[field]) continue;
-      const duplicate = db.prepare("SELECT 1 FROM sales_documents WHERE id<>? AND details IS NOT NULL AND json_extract(details,?)=? COLLATE NOCASE").get(record.id,"$."+field,record[field]);
-      if (duplicate) {
-        db.exec("ROLLBACK");
-        return res.status(409).json({error:"That document number is already used. Choose a different number."});
-      }
+      const duplicate = await run(
+        `SELECT 1 FROM stitchworks.sales_documents WHERE id<>$1 AND LOWER(${documentField(field)})=LOWER($2) LIMIT 1`,
+        [record.id, String(record[field])]
+      );
+      if (duplicate.rows.length) return { status:409, body:{error:"That document number is already used. Choose a different number."} };
     }
     const result = revision === 0
-      ? db.prepare("INSERT OR IGNORE INTO sales_documents VALUES(?,1,?)").run(record.id,details)
-      : db.prepare("UPDATE sales_documents SET details=?,revision=revision+1 WHERE id=? AND revision=? AND details IS NOT NULL").run(details,record.id,revision);
-    db.exec("COMMIT");
-    return res.status(result.changes ? 200 : 409).json({revision:revision+1});
-  } catch(error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
+      ? await run(insert, [record.id,details])
+      : await run("UPDATE stitchworks.sales_documents SET details=$1,revision=revision+1 WHERE id=$2 AND revision=$3 AND details IS NOT NULL", [details,record.id,revision]);
+    return { status:result.rowCount ? 200 : 409, body:{revision:revision+1} };
+  });
+  return res.status(outcome.status).json(outcome.body);
 }

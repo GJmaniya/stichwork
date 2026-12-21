@@ -1,10 +1,10 @@
 import AccountPage from "../components/AccountPage";
 import { current, issue, redirectTo } from "../lib/session";
-export function getServerSideProps({req,res,query}) {
+export async function getServerSideProps({req,res,query}) {
   res.setHeader("Cache-Control","no-store");
-  let session = current(req);
+  let session = await current(req);
   if (session?.authenticated) return redirectTo("/");
-  session ||= issue(res,false);
+  session ||= await issue(res,false);
   return {props:{csrf:session.csrf,error:query.error === "1"}};
 }
 export default function Login({csrf,error}) {

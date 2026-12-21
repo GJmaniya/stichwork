@@ -5,13 +5,13 @@ import Script from "next/script";
 import ProfileFields from "../components/ProfileFields";
 import {current, redirectTo} from "../lib/session";
 import {readProfile,readInvoices} from "../lib/db";
-export function getServerSideProps({req,res}) {
+export async function getServerSideProps({req,res}) {
   res.setHeader("Cache-Control","no-store");
-  const session=current(req);
+  const session=await current(req);
   if (!session?.authenticated) return redirectTo("/login");
-  const profile=readProfile();
+  const profile=await readProfile();
   if (!profile) return redirectTo("/profile");
-  return {props:{profile,csrf:session.csrf,documents:readInvoices()}};
+  return {props:{profile,csrf:session.csrf,documents:await readInvoices()}};
 }
 export default function Dashboard({profile = {}, csrf, documents = []}) {
   return <><Head><title>Stitchworks — Embroidery orders</title></Head>
