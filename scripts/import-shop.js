@@ -19,7 +19,7 @@ try {
     for (const [table, columns] of [
       ["owner", ["id","username","password_hash"]],
       ["shop_profile", ["id","details"]],
-      ["sales_documents", ["id","revision","details"]]
+      ["sales_documents", source.prepare("PRAGMA table_info(sales_documents)").all().some(col => col.name === "client_id") ? ["id","revision","details","client_id"] : ["id","revision","details"]]
     ]) {
       const names = columns.join(",");
       const placeholders = columns.map((_, index) => "$" + (index+1)).join(",");

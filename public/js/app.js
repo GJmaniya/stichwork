@@ -1,4 +1,6 @@
-const STORAGE_KEY = "billora.invoices.v1";
+const clientId = document.getElementById("sales-documents").dataset.client;
+const storagePrefix = clientId === "1" ? "" : "client." + clientId + ".";
+const STORAGE_KEY = storagePrefix + "billora.invoices.v1";
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 const byId = (id) => document.getElementById(id);
 let invoices = JSON.parse(byId("sales-documents").textContent);
@@ -73,7 +75,7 @@ async function importBrowserBills() {
   } catch (error) { showToast("Browser bills could not sync. Reload to retry."); }
 }
 
-const CUSTOMER_KEY = "billora.customers.v1";
+const CUSTOMER_KEY = storagePrefix + "billora.customers.v1";
 const partyFields = {
   customer: { address: "customerAddress", gstin: "customerGstin", pan: "customerPan", state: "customerState", city: "customerCity" },
   deliveryName: { address: "deliveryAddress", gstin: "deliveryGstin" },
@@ -713,7 +715,7 @@ byId("payment-form").addEventListener("submit", async event => {
 });
 
 function ledgerEntries(page) {
-  return JSON.parse(localStorage.getItem("stitchworks." + page) || "[]");
+  return JSON.parse(localStorage.getItem(storagePrefix + "stitchworks." + page) || "[]");
 }
 
 function renderRecordPanel(container, {title, summary, columns, rows, icon, heading, hint, action}) {
@@ -799,7 +801,7 @@ document.querySelectorAll("[data-entry]").forEach(form => {
         localStorage.setItem(CUSTOMER_KEY, JSON.stringify([...updated.values()]));
         customers.set(key,row);
       } else {
-        localStorage.setItem("stitchworks."+page, JSON.stringify([...ledgerEntries(page), row]));
+        localStorage.setItem(storagePrefix + "stitchworks."+page, JSON.stringify([...ledgerEntries(page), row]));
       }
     } catch {
       showToast("Could not save. Check your browser storage.");

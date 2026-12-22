@@ -9,13 +9,13 @@ export async function getServerSideProps({req,res}) {
   res.setHeader("Cache-Control","no-store");
   const session=await current(req);
   if (!session?.authenticated) return redirectTo("/login");
-  const profile=await readProfile();
+  const profile=await readProfile(session.client_id);
   if (!profile) return redirectTo("/profile");
-  return {props:{profile,csrf:session.csrf,documents:await readInvoices()}};
+  return {props:{profile,csrf:session.csrf,clientId:session.client_id,documents:await readInvoices(session.client_id)}};
 }
-export default function Dashboard({profile = {}, csrf, documents = []}) {
+export default function Dashboard({profile = {}, csrf, clientId, documents = []}) {
   return <><Head><title>Stitchworks — Embroidery orders</title></Head>
-    <script id="sales-documents" type="application/json" dangerouslySetInnerHTML={{__html:JSON.stringify(documents).replace(/</g,"\\u003c")}}/>
+    <script data-client={clientId} id="sales-documents" type="application/json" dangerouslySetInnerHTML={{__html:JSON.stringify(documents).replace(/</g,"\\u003c")}}/>
     <script id="shop-profile" type="application/json" dangerouslySetInnerHTML={{__html:JSON.stringify(profile).replace(/</g,"\\u003c")}}/>
 
     <div className="app-shell">
