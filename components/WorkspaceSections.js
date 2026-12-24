@@ -30,11 +30,6 @@ export default function WorkspaceSections() {
         <section><h3>Purchases and expenses</h3><p>Record purchase bills and business expenses, then use reports to review your shop’s activity.</p></section>
         <section><h3>Your workspace</h3><p>Access your shop through the account provided by your administrator. Your invoices, challans and shop profile belong to your client account.</p></section>
       </div>
-      <section className="about-contact" aria-labelledby="about-contact-title">
-        <h3 id="about-contact-title">Contact</h3>
-        <p>Have a question or want to know more about Stitchworks? Get in touch to learn more about the application.</p>
-        <div className="about-contact-links"><a className="button button-primary" href="tel:+919265161324">Call 9265161324</a><a className="button button-outline" href="https://wa.me/919265161324" target="_blank" rel="noopener noreferrer">WhatsApp 9265161324</a></div>
-      </section>
 
     </article> : <div className="panel workspace-records" id={id+"-records"}></div>}
   </section>);

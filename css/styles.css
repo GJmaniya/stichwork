@@ -844,10 +844,6 @@ dialog[open].modal { animation: pop .22s ease-out; }
 .about-features p { margin: 0; line-height: 1.7; }
 @media (max-width: 600px) { .about-features { grid-template-columns: 1fr; } }
 
-.about-contact { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line, #ded4c4); }
-.about-contact h3 { margin: 0 0 10px; font-size: 20px; }
-.about-contact p { max-width: 65ch; line-height: 1.7; margin: 0 0 18px; }
-.about-contact a { max-width: 100%; }
 
 
 .support-contact { position: relative; flex-shrink: 0; }
@@ -858,7 +854,6 @@ dialog[open].modal { animation: pop .22s ease-out; }
 .support-options a { display: flex; flex-direction: column; padding: 10px 12px; color: #135b9b; border-radius: 8px; text-decoration: none; }
 .support-options a:hover, .support-options a:focus-visible { background: #eef6ff; }
 .support-options span { font-size: 13px; }
-.about-contact-links { display: flex; flex-wrap: wrap; gap: 12px; }
 @media(max-width:600px) { .topbar-actions { flex-wrap: wrap; gap: 8px; } .support-contact > summary { padding: 7px 10px; font-size: 13px; } }
 
 .support-contact, .support-contact button, .support-contact a { font-family: "Manrope", system-ui, sans-serif; }
