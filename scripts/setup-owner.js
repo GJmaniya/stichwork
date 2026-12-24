@@ -18,7 +18,7 @@ if ((await query("SELECT id FROM stitchworks.owner WHERE id=1")).rows.length) {
     const confirmation=await rl.question("");
     process.stdout.write("\n");
     if (!username || !password || password!==confirmation) throw new Error("Enter a username and matching nonempty passwords.");
-    await query("INSERT INTO stitchworks.owner VALUES(1,$1,$2)", [username,await hashPassword(password)]);
+    await query("INSERT INTO stitchworks.owner(id,username,password_hash) VALUES(1,$1,$2)", [username,await hashPassword(password)]);
     console.log("Owner account created.");
   } finally { rl.close(); }
 }

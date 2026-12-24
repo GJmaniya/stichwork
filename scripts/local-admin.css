@@ -21,3 +21,5 @@ label{display:block;font-weight:600;font-size:.91rem;margin:.85rem 0 .3rem}input
 :focus-visible{outline:3px solid #b65b32;outline-offset:3px}.error{color:#983523}[role=status]{background:#e1ecdf;padding:.8rem;border-radius:.5rem}
 .account main{max-width:26rem;margin:9vh auto}.account h1{font-size:2rem}
 @media(max-width:700px){.layout{grid-template-columns:1fr}.metrics{gap:.4rem}.metrics div{padding:.7rem}.metrics dt{font-size:.79rem}.metrics dd{font-size:2rem}.client>summary{flex-wrap:wrap}.counts{font-size:.78rem}.account main{width:calc(100% - 2rem)}}
+
+.client-day { display:inline-block; padding:3px 9px; background:#e6f0e9; color:#205745; border-radius:20px; font-size:12px; white-space:nowrap; }
