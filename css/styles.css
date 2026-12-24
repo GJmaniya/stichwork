@@ -833,3 +833,43 @@ dialog[open].modal { animation: pop .22s ease-out; }
 
 #source-results { display: grid; gap: 6px; margin-top: 10px; }
 #source-results button { text-align: left; justify-content: flex-start; }
+
+.workspace-about { max-width: 960px; padding: clamp(24px, 5vw, 48px); }
+.workspace-about .about-name { color: var(--clay); font-weight: 700; margin: 0 0 12px; }
+.workspace-about h2 { font-family: "Fraunces", Georgia, serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 20px; }
+.workspace-about > p { max-width: 68ch; line-height: 1.75; }
+.about-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; margin-top: 32px; }
+.about-features section { border-top: 1px solid var(--line, #ded4c4); padding-top: 20px; min-width: 0; }
+.about-features h3 { margin: 0 0 10px; font-size: 17px; }
+.about-features p { margin: 0; line-height: 1.7; }
+@media (max-width: 600px) { .about-features { grid-template-columns: 1fr; } }
+
+.about-contact { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line, #ded4c4); }
+.about-contact h3 { margin: 0 0 10px; font-size: 20px; }
+.about-contact p { max-width: 65ch; line-height: 1.7; margin: 0 0 18px; }
+.about-contact a { max-width: 100%; }
+
+
+.support-contact { position: relative; flex-shrink: 0; }
+.support-contact > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; background: #fff; color: #0875e5; border: 1px solid #d6e6fa; border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 14px; }
+.support-contact > summary::-webkit-details-marker { display: none; }
+.support-contact > summary:focus-visible { outline: 3px solid #0875e5; outline-offset: 3px; }
+.support-options { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 215px; background: #fff; border: 1px solid #d6e6fa; border-radius: 12px; box-shadow: 0 8px 30px #173e3520; padding: 6px; }
+.support-options a { display: flex; flex-direction: column; padding: 10px 12px; color: #135b9b; border-radius: 8px; text-decoration: none; }
+.support-options a:hover, .support-options a:focus-visible { background: #eef6ff; }
+.support-options span { font-size: 13px; }
+.about-contact-links { display: flex; flex-wrap: wrap; gap: 12px; }
+@media(max-width:600px) { .topbar-actions { flex-wrap: wrap; gap: 8px; } .support-contact > summary { padding: 7px 10px; font-size: 13px; } }
+
+.support-contact, .support-contact button, .support-contact a { font-family: "Manrope", system-ui, sans-serif; }
+.support-contact > summary { color: #205c47; border-color: #cbded3; }
+.support-options { width: 304px; min-width: 0; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid #d9e5dd; border-top: 4px solid #287354; border-radius: 16px; }
+.support-options h3 { margin: 0 0 14px; font-size: 15px; font-weight: 800; color: #234c3e; }
+.support-modes { display: flex; gap: 4px; padding: 4px; background: #eef4f0; border-radius: 11px; }
+.support-modes button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: #60796c; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.support-modes button[aria-pressed="true"] { background: #fff; color: #19754a; box-shadow: 0 2px 6px #163b3214; }
+.support-options .support-number { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 16px 0 0; color: #244d3c; text-decoration: none; }
+.support-number strong { font-size: 13px; font-weight: 800; }
+.support-number > span:last-child { margin-left: auto; color: #6e947e; font-size: 22px; }
+.support-number-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; background: #e3f4e9; color: #15884d; border-radius: 10px; }
+.support-modes button:focus-visible, .support-options a:focus-visible { outline: 2px solid #287354; outline-offset: 2px; }

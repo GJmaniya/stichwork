@@ -21,7 +21,7 @@ export async function createClient(fields) {
     await run("UPDATE stitchworks.owner SET username=$1 WHERE username=$2 AND password_hash=''", [
       "archived-" + randomUUID(), username
     ]);
-    const result = await run("INSERT INTO stitchworks.owner(id,username,password_hash) SELECT COALESCE(MAX(id),1)+1,$1,$2 FROM stitchworks.owner WHERE 1=1 ON CONFLICT(username) DO NOTHING", [username,hash]);
+    const result = await run("INSERT INTO stitchworks.owner(id,username,password_hash,created_at) SELECT COALESCE(MAX(id),1)+1,$1,$2,$3 FROM stitchworks.owner WHERE 1=1 ON CONFLICT(username) DO NOTHING", [username,hash,Date.now()]);
     return result.rowCount ? "" : "That username is already in use.";
   });
 }
@@ -38,6 +38,15 @@ export async function deleteClient(fields) {
     return "";
   });
 }
+export function clientDay(createdAt, now = Date.now()) {
+  if (createdAt == null) return "Creation date unavailable";
+  const day = value => {
+    const parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(Number(value)));
+    const values = Object.fromEntries(parts.map(part => [part.type,part.value]));
+    return Date.UTC(Number(values.year),Number(values.month)-1,Number(values.day));
+  };
+  return "Day " + Math.max(1,Math.floor((day(now)-day(createdAt))/86400000)+1);
+}
 export async function dashboard(message = "") {
   const clients = await readAdminClients();
   const docs = clients.flatMap(client => client.documents);
@@ -46,7 +55,7 @@ export async function dashboard(message = "") {
   return `<dl class="metrics">${metrics.map(([name,value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>${message ? '<p role="status">'+escape(message)+'</p>' : ""}<div class="layout"><section class="panel directory"><h2>Client directory</h2>${clients.map(client => {
     const records = client.documents;
     const challans = records.filter(doc => doc.documentType === "challan").length;
-    return `<details class="client"><summary><span class="avatar" aria-hidden="true">${escape(Array.from(client.profile?.businessName || client.username)[0] || "•")}</span><span class="identity"><strong>${escape(client.profile?.businessName || client.username)}</strong>${client.profile?.businessName ? `<small>${escape(client.username)}</small>` : ""}</span><span class="counts">${records.length-challans} bills · ${challans} challans</span></summary>
+    return `<details class="client"><summary><span class="avatar" aria-hidden="true">${escape(Array.from(client.profile?.businessName || client.username)[0] || "•")}</span><span class="identity"><strong>${escape(client.profile?.businessName || client.username)}</strong>${client.profile?.businessName ? `<small>${escape(client.username)}</small>` : ""}</span><span class="client-day">${clientDay(client.createdAt)}</span><span class="counts">${records.length-challans} bills · ${challans} challans</span></summary>
     <div class="expanded"><h3>Shop profile</h3>${client.profile ? details(client.profile) : "<p>Profile pending</p>"}<h3>Documents</h3>${records.map(doc => {
       const challan = doc.documentType === "challan";
       return `<details class="record"><summary>${challan ? "Challan" : "Bill"} #${escape((challan ? doc.challanNumber : doc.billNumber) || doc.number)} · ${escape(doc.customer)} · ${escape((challan ? doc.challanDate : doc.billDate) || doc.issueDate)}</summary>${details(doc)}</details>`;

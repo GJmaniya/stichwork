@@ -1,3 +1,4 @@
+import SupportContact from "../components/SupportContact";
 import DocumentList from "../components/DocumentList";
 import WorkspaceSections, { sections } from "../components/WorkspaceSections";
 import Head from "next/head";
@@ -35,7 +36,7 @@ export default function Dashboard({profile = {}, csrf, clientId, documents = []}
           <div className="help-card">
             <div className="help-icon">✳</div>
             <strong>Need a hand?</strong>
-            <span>Keep each custom stitch, deadline, and payment in one place.</span>
+            <span>Keep each custom stitch, deadline, and payment manage in one place.</span>
           </div>
           <button id="install-app" className="install-app" type="button" aria-label="Install Stitchworks" title="Install Stitchworks">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12V5H3v13h10M1 21h12m5-7v8m-4-4 4 4 4-4"/></svg>
@@ -54,6 +55,7 @@ export default function Dashboard({profile = {}, csrf, clientId, documents = []}
           <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong id="page-title">Dashboard</strong></div>
           <div className="topbar-actions">
             <span className="today-label" id="today-label"></span>
+            <SupportContact/>
             <div className="document-buttons"><button className="button button-primary button-small" id="create-invoice-top"><span>＋</span> Create Invoice</button></div>
           </div>
         </header>

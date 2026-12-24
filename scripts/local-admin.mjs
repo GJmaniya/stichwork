@@ -80,7 +80,8 @@ async function handle(req,res) {
   }
   res.writeHead(303,{Location:"/admin"}).end();
 }
-http.createServer((req,res) => handle(req,res).catch(() => {
+http.createServer((req,res) => handle(req,res).catch(error => {
+  console.error(error.message);
   if (!res.headersSent) page(res,"Request failed","<p>Check the database connection and try again.</p>",500);
   else res.destroy();
 })).listen(5011,"127.0.0.1");
