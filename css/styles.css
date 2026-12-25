@@ -844,10 +844,6 @@ dialog[open].modal { animation: pop .22s ease-out; }
 .about-features p { margin: 0; line-height: 1.7; }
 @media (max-width: 600px) { .about-features { grid-template-columns: 1fr; } }
 
-.about-contact { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line, #ded4c4); }
-.about-contact h3 { margin: 0 0 10px; font-size: 20px; }
-.about-contact p { max-width: 65ch; line-height: 1.7; margin: 0 0 18px; }
-.about-contact a { max-width: 100%; }
 
 
 .support-contact { position: relative; flex-shrink: 0; }
@@ -858,7 +854,6 @@ dialog[open].modal { animation: pop .22s ease-out; }
 .support-options a { display: flex; flex-direction: column; padding: 10px 12px; color: #135b9b; border-radius: 8px; text-decoration: none; }
 .support-options a:hover, .support-options a:focus-visible { background: #eef6ff; }
 .support-options span { font-size: 13px; }
-.about-contact-links { display: flex; flex-wrap: wrap; gap: 12px; }
 @media(max-width:600px) { .topbar-actions { flex-wrap: wrap; gap: 8px; } .support-contact > summary { padding: 7px 10px; font-size: 13px; } }
 
 .support-contact, .support-contact button, .support-contact a { font-family: "Manrope", system-ui, sans-serif; }
@@ -873,3 +868,40 @@ dialog[open].modal { animation: pop .22s ease-out; }
 .support-number > span:last-child { margin-left: auto; color: #6e947e; font-size: 22px; }
 .support-number-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; background: #e3f4e9; color: #15884d; border-radius: 10px; }
 .support-modes button:focus-visible, .support-options a:focus-visible { outline: 2px solid #287354; outline-offset: 2px; }
+
+.party-search { max-width: 520px; margin: 20px 0; }
+
+.report-sales-link { display:flex; justify-content:space-between; align-items:center; gap:16px; width:100%; padding:16px; border:0; border-bottom:1px solid #e4e7df; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.report-sales-link:hover { background:#edf4ee; }
+.report-sales-link:focus-visible { outline:2px solid #205745; outline-offset:2px; }
+
+.report-party-link { border:0; background:transparent; color:#205745; padding:4px 0; font:inherit; font-weight:600; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.report-party-link:focus-visible { outline:2px solid #205745; outline-offset:3px; }
+.report-invoice { margin:20px 0; padding-top:16px; border-top:1px solid #e4e7df; }
+.report-invoice-total { text-align:right; padding:12px; }
+
+#reports-records { overflow:hidden; }
+.report-view-header { padding:24px; display:flex; flex-direction:column; align-items:flex-start; gap:20px; border-bottom:1px solid #e4dccd; }
+.report-view-header .button { margin:0; min-height:38px; padding:8px 14px; font-size:13px; }
+.report-view-header h2 { margin:0; font:600 clamp(20px,3vw,26px)/1.3 "Fraunces",Georgia,serif; overflow-wrap:anywhere; }
+#reports-records .records-list { width:100%; margin:0; border-collapse:collapse; }
+#reports-records .records-list th { padding:14px 24px; font-size:11px; letter-spacing:.07em; }
+#reports-records .records-list td { padding:18px 24px; vertical-align:middle; border-bottom:1px solid #eee7dc; }
+#reports-records .records-list tr:last-child td { border-bottom:0; }
+#reports-records .records-list th:last-child, #reports-records .records-list td:last-child { width:34%; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#reports-records > p { padding:20px 24px; margin:0; }
+#reports-records .report-invoice { margin:0; padding:24px 0 0; }
+.report-invoice h3, .report-invoice-date { margin:0 24px 12px; }
+.report-invoice h3 { font-size:17px; }
+.report-invoice-date { font-size:13px; color:#68786e; }
+#reports-records .report-invoice-total { margin:0; padding:18px 24px; border-top:1px solid #e4dccd; background:#faf7ef; font-size:13px; }
+@media(max-width:600px) {
+  .report-view-header { padding:18px 16px; gap:16px; }
+  #reports-records .records-list th, #reports-records .records-list td { padding:14px 16px; }
+  #reports-records .records-list td { font-size:13px; }
+  .report-invoice h3, .report-invoice-date { margin-inline:16px; }
+}
+
+.payment-delay { color:#bd3028; font-size:12px; font-weight:700; white-space:nowrap; }
+
+.challan-upload { margin:20px 0; }.challan-dropzone { border:2px dashed #adc7b9; border-radius:14px; background:#f4f8f4; text-align:center; padding:24px 16px; }.challan-dropzone.dragging { background:#e0efe5; }.challan-dropzone small { display:block; margin-top:12px; }.challan-upload-selected { padding:14px; margin-top:12px; background:#eef5ef; border-radius:10px; overflow-wrap:anywhere; }.challan-upload-selected>div { display:flex; gap:18px; margin:12px 0; }.challan-upload-error { color:#9c3527; }

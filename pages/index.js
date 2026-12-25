@@ -1,3 +1,4 @@
+import ChallanPdfUpload from "../components/ChallanPdfUpload";
 import SupportContact from "../components/SupportContact";
 import DocumentList from "../components/DocumentList";
 import WorkspaceSections, { sections } from "../components/WorkspaceSections";
@@ -84,11 +85,11 @@ export default function Dashboard({profile = {}, csrf, clientId, documents = []}
       <div className="modal-card">
         <div className="modal-heading"><h2 id="source-title">Create invoice</h2><button type="button" className="icon-button" data-close="invoice-source-dialog" aria-label="Close">×</button></div>
         <div className="document-buttons"><button type="button" className="button button-outline" id="manual-invoice">Manual invoice</button><button type="button" className="button button-primary" id="challan-invoice">Challan invoice</button></div>
-        <form className="hidden" id="source-picker">
+        <div className="hidden" id="source-picker"><ChallanPdfUpload/>
           <label className="field">Search challans<input type="search" id="source-search" placeholder="Company, date, challan number, or product/service" /></label>
           <div id="source-results" aria-label="Matching challans" role="group"></div>
           <p id="source-empty" className="hidden">Create a challan first, or choose Manual invoice.</p>
-        </form>
+        </div>
       </div>
     </dialog>
     <dialog className="modal" id="invoice-dialog">
