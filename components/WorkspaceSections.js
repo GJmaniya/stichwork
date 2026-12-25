@@ -9,10 +9,17 @@ export default function WorkspaceSections() {
   return sections.filter(([id]) => !["overview","invoices","challans"].includes(id)).map(([id,title]) => <section className="page-section hidden" key={id} id={id+"-page"}>
     <h1>{title}</h1>
     {["purchases","expenses"].includes(id) && <form className="workspace-entry panel" data-entry={id}>
-      <label className="field">{id === "purchases" ? "Supplier" : "Expense description"}<input name="name" maxLength={120} required/></label>
-      {id === "purchases" && <label className="field">Bill number<input name="number" maxLength={40} required/></label>}
+      {id === "expenses" && <label className="field">Expense description<input name="name" maxLength={120} required/></label>}
       <label className="field">Date<input name="date" type="date" required/></label>
-      <label className="field">Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required/></label>
+      {id === "purchases" && <>
+        <label className="field">Product<input name="product" maxLength={200} required/></label>
+        <label className="field">Item code<input name="itemCode" maxLength={60} required/></label>
+        <label className="field">Quantity<input name="quantity" inputMode="decimal" pattern="[0-9]+([.][0-9]+)?" defaultValue="1" required/></label>
+        <label className="field">Unit<input name="unit" maxLength={30} defaultValue="Mtr" required/></label>
+        <label className="field">Rate (₹)<input name="rate" inputMode="decimal" pattern="[0-9]+([.][0-9]+)?" required/></label>
+        <label className="field">Discount (%)<input name="discount" inputMode="decimal" pattern="[0-9]+([.][0-9]+)?" defaultValue="0" required/></label>
+      </>}
+      <label className="field">Amount (₹)<input name="amount" type={id === "purchases" ? "text" : "number"} readOnly={id === "purchases"} defaultValue={id === "purchases" ? "0.00" : undefined} min="0.01" step="0.01" required/></label>
       <button className="button button-primary">{id === "purchases" ? "Add purchase bill" : "Add expense"}</button>
     </form>}
     {id === "parties" && <form className="workspace-entry panel" data-entry="parties">
@@ -20,6 +27,7 @@ export default function WorkspaceSections() {
       {["address","gstin","pan","state","city"].map(key=><label className="field" key={key}>{["gstin","pan"].includes(key)?key.toUpperCase():key[0].toUpperCase()+key.slice(1)}<input name={key} maxLength={{address:300,gstin:20,pan:10,state:60,city:60}[key]}/></label>)}
       <button className="button button-primary">Save party</button>
     </form>}
+    {id === "parties" && <label className="field party-search">Search parties<input id="party-search" type="search" placeholder="Name, address, city, state, GSTIN or PAN" aria-controls="parties-records"/></label>}
     {id === "about" ? <article className="panel workspace-about">
       <p className="about-name">Stitchworks</p>
       <h2>Your shop, organised.</h2>

@@ -728,22 +728,108 @@ function renderRecordPanel(container, {title, summary, columns, rows, icon, head
   container.innerHTML = header + `<table class="records-list"><thead><tr>${columns.map(label => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
+function reportHeader(title, attributes, backLabel) {
+  return `<header class="report-view-header"><button type="button" class="button button-outline" ${attributes}><span aria-hidden="true">←</span> ${escapeHtml(backLabel)}</button><h2>${escapeHtml(title)}</h2></header>`;
+}
+
+function renderSummaryReport(type) {
+  const config = {
+    sales:{heading:"Party name",empty:"No sales bills yet."},
+    purchases:{heading:"Product name",empty:"No purchase bills yet."},
+    expenses:{heading:"Description",empty:"No expenses yet."}
+  }[type];
+  const records = type === "sales"
+    ? invoices.filter(doc => doc.documentType !== "challan" && getStatus(doc) !== "draft")
+      .map(bill => ({name:bill.customer,amount:invoiceTotal(bill)}))
+    : ledgerEntries(type).map(row => ({name:type === "purchases" ? row.product || row.name : row.name,amount:row.amount}));
+  const totals = new Map();
+  for (const bill of records) {
+    const name = bill.name?.trim() || "Unnamed";
+    const key = customerKey(name);
+    const entry = totals.get(key) || {name, cents:0};
+    entry.cents += Math.round(Number(bill.amount) * 100);
+    totals.set(key, entry);
+  }
+  const rows = [...totals.values()].sort((a,b) => a.name.localeCompare(b.name));
+  byId("reports-records").innerHTML = reportHeader({sales:"Sales bills",purchases:"Purchase bills",expenses:"Expenses"}[type], "data-report-back", "Back to reports") +
+    (rows.length ? '<table class="records-list"><thead><tr><th scope="col">' + config.heading + '</th><th scope="col">Total amount</th></tr></thead><tbody>' +
+      rows.map(row => `<tr><td>${type === "sales" ? `<button type="button" class="report-party-link" data-report-party="${escapeHtml(customerKey(row.name))}">${escapeHtml(row.name)}</button>` : `<button type="button" class="report-party-link" data-ledger-type="${type}" data-ledger-name="${escapeHtml(customerKey(row.name))}">${escapeHtml(row.name)}</button>`}</td><td>${money(row.cents / 100)}</td></tr>`).join("") + '</tbody></table>' :
+      '<p>' + config.empty + '</p>');
+}
+
+function renderPartyInvoices(key) {
+  const bills = invoices.filter(doc => doc.documentType !== "challan" && getStatus(doc) !== "draft" && customerKey(doc.customer?.trim() || "Unnamed") === key);
+  const name = bills[0]?.customer?.trim() || "Party";
+  byId("reports-records").innerHTML = reportHeader(name, 'data-report-type="sales"', "Back to parties") +
+    (bills.map(bill => `<section class="report-invoice">
+      <h3>Invoice ${escapeHtml(bill.billNumber || bill.number)}</h3>
+      <p class="report-invoice-date">Date: ${escapeHtml(dateLabel(bill.billDate || bill.issueDate))}</p>
+      <table class="records-list"><thead><tr><th scope="col">Product</th><th scope="col">Amount</th></tr></thead><tbody>
+      ${bill.items.map(item => `<tr><td>${escapeHtml(item.description || "—")}</td><td>${money(Number(item.quantity) * Number(item.rate))}</td></tr>`).join("")}
+      </tbody></table><p class="report-invoice-total">Invoice total (after discount and taxes): <strong>${money(invoiceTotal(bill))}</strong></p>
+    </section>`).join("") || '<p>No invoices for this party.</p>');
+}
+
+function renderLedgerReportDetails(type, key) {
+  if (!["purchases","expenses"].includes(type)) return;
+  const nameOf = row => (type === "purchases" ? row.product || row.name : row.name)?.trim() || "Unnamed";
+  const entries = ledgerEntries(type).filter(row => customerKey(nameOf(row)) === key)
+    .sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const heading = entries.length ? nameOf(entries[0]) : (type === "purchases" ? "Purchase bills" : "Expenses");
+  byId("reports-records").innerHTML =
+    reportHeader(heading, `data-report-type="${type}"`, type === "purchases" ? "Back to purchase bills" : "Back to expenses") +
+    (entries.length ? '<table class="records-list"><thead><tr><th scope="col">Date</th><th scope="col">Amount</th></tr></thead><tbody>' +
+      entries.map(row => `<tr><td>${escapeHtml(dateLabel(row.date))}</td><td>${money(Number(row.amount))}</td></tr>`).join("") +
+      '</tbody></table>' : '<p>No entries found.</p>');
+}
+
+byId("reports-records").addEventListener("click", event => {
+  const entry = event.target.closest("[data-ledger-type]");
+  if (entry) renderLedgerReportDetails(entry.dataset.ledgerType, entry.dataset.ledgerName);
+  const party = event.target.closest("[data-report-party]");
+  if (party) renderPartyInvoices(party.dataset.reportParty);
+  const report = event.target.closest("[data-report-type]");
+  if (report) renderSummaryReport(report.dataset.reportType);
+  if (event.target.closest("[data-report-back]")) renderWorkspace("reports");
+});
+
 function renderWorkspace(page) {
   const container = byId(page + "-records");
   if (!container) return;
   let rows;
   if (page === "parties") {
-    rows = [...customers.values()].map(p => [p.name, [p.address,p.city,p.state,p.gstin,p.pan].filter(Boolean).join(" · ")]);
+    const search = byId("party-search").value.trim().toLowerCase();
+    rows = [...customers.values()]
+      .filter(p => [p.name,p.address,p.city,p.state,p.gstin,p.pan].filter(Boolean).join(" ").toLowerCase().includes(search))
+      .map(p => [p.name, [p.address,p.city,p.state,p.gstin,p.pan].filter(Boolean).join(" · ")]);
+  } else if (page === "purchases") {
+    const records = ledgerEntries(page).slice().reverse();
+    return renderRecordPanel(container, {
+      title:"Purchase bills", summary:records.length + " purchase bills",
+      columns:["Date","Product","Item code","Qty","Unit","Rate","Discount","Amount"],
+      rows:records.map(row => [dateLabel(row.date),row.product || "—",row.itemCode || "—",row.quantity ?? "—",row.unit || "—",row.rate == null ? "—" : money(row.rate),row.discount == null ? "—" : row.discount + "%",money(row.amount)]),
+      icon:"₹",heading:"No purchase bills yet.",hint:"Add a purchase bill above.",
+      action:{label:"Add purchase bill",run:() => document.querySelector('[data-entry="purchases"]').elements.product.focus()}
+    });
   } else if (page === "products") {
     const products = new Map();
-    for (const doc of invoices) {
-      const names = new Set(doc.items.map(item => item.description.trim()).filter(Boolean));
-      for (const name of names) products.set(name, (products.get(name) || 0) + 1);
+    const items = invoices.flatMap(doc => doc.items);
+    items.push(...ledgerEntries("purchases").filter(row => row.product).map(row => ({
+      description:row.product, itemCode:row.itemCode, rate:row.rate, unit:row.unit
+    })));
+    for (const item of items) {
+      const name = (item.description || "").trim();
+      if (!name) continue;
+      const code = String(item.itemCode || item.productCode || item.code || "").trim();
+      const rate = item.rate === undefined || item.rate === null || item.rate === "" ? null : Number(item.rate);
+      const unit = item.unit || "Mtr";
+      const key = JSON.stringify([name.toLowerCase(),code.toLowerCase(),rate,unit.toLowerCase()]);
+      products.set(key,[name,code || "—",rate !== null && Number.isFinite(rate) ? money(rate) : "—",unit]);
     }
     return renderRecordPanel(container, {
       title: "Product catalog", summary: products.size + (products.size === 1 ? " product" : " products"),
-      columns: ["Product name", "Documents"], rows: [...products].sort(([a],[b]) => a.localeCompare(b)),
-      icon: "◇", heading: "No products yet", hint: "Save an invoice or challan with a line item to add it to your catalog.",
+      columns: ["Product name", "Code", "Rate", "Unit"], rows: [...products.values()].sort(([a],[b]) => a.localeCompare(b)),
+      icon: "◇", heading: "No products yet", hint: "Save an invoice, challan or purchase bill with a product to add it to your catalog.",
       action: {label: "Create Invoice", run: () => startDocument()}
     });
   } else if (page === "expenses") {
@@ -762,9 +848,16 @@ function renderWorkspace(page) {
   } else {
     rows = ledgerEntries(page).reverse().map(row => [[row.name,row.number].filter(Boolean).join(" · "),dateLabel(row.date) + " · " + money(row.amount)]);
   }
-  const empty = {parties:"No parties saved yet.",purchases:"No purchase bills yet."};
+  const empty = {parties:byId("party-search").value.trim() ? "No matching parties found." : "No parties saved yet.",purchases:"No purchase bills yet."};
+  if (page === "reports") {
+    container.innerHTML = rows.map(([name,detail], index) => `<button type="button" class="report-sales-link" data-report-type="${["sales","purchases","expenses"][index]}"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(detail)}</span></button>`
+      ).join("");
+    return;
+  }
   container.innerHTML = rows.length ? rows.map(([name,detail]) => `<div><strong>${escapeHtml(name)}</strong><span>${escapeHtml(detail)}</span></div>`).join("") : `<p>${empty[page]}</p>`;
 }
+
+byId("party-search").addEventListener("input", () => renderWorkspace("parties"));
 
 function switchPage(page) {
   if (page === "invoices" || page === "challans") refreshInvoices();
@@ -782,8 +875,32 @@ function switchPage(page) {
   renderWorkspace(page);
 }
 
+function purchaseAmount(fields) {
+  const quantity = Number(fields.quantity);
+  const rate = Number(fields.rate);
+  const discount = Number(fields.discount);
+  if (!fields.quantity || !fields.rate || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(rate) || rate < 0 || !Number.isFinite(discount) || discount < 0 || discount > 100) return null;
+  const gross = Math.round(quantity * rate * 100);
+  if (!Number.isSafeInteger(gross)) return null;
+  return Math.round(gross * (100-discount)/100)/100;
+}
+
 document.querySelectorAll("[data-entry]").forEach(form => {
   const page = form.dataset.entry;
+  if (page === "purchases") {
+    const updatePurchase = () => {
+      const values = Object.fromEntries(new FormData(form));
+      const amount = purchaseAmount(values);
+      form.elements.discount.setCustomValidity(Number(values.discount) > 100 ? "Discount must be between 0 and 100." : "");
+      form.elements.quantity.setCustomValidity(Number(values.quantity) <= 0 ? "Enter a quantity greater than zero." : "");
+      form.elements.amount.value = amount === null ? "" : amount.toFixed(2);
+    };
+    for (const name of ["quantity","rate","discount"]) form.elements[name].addEventListener("input", updatePurchase);
+    form.addEventListener("reset", () => {
+      form.elements.discount.setCustomValidity("");
+      form.elements.quantity.setCustomValidity("");
+    });
+  }
   if (page === "parties") {
     form.elements.name.addEventListener("input", () => {
       const party = customers.get(customerKey(form.elements.name.value));
@@ -793,7 +910,17 @@ document.querySelectorAll("[data-entry]").forEach(form => {
   form.addEventListener("submit", event => {
     event.preventDefault();
     const row = Object.fromEntries([...new FormData(form)].map(([k,v]) => [k,v.trim()]));
-    if (!row.name || (page === "purchases" && !row.number)) return;
+    if (page !== "purchases" && !row.name) return;
+    if (page === "purchases") {
+      const amount = purchaseAmount(row);
+      if (amount === null || !row.product || !row.itemCode || !row.unit) {
+        showToast("Check the product, quantity, rate and discount."); return;
+      }
+      row.amount = amount;
+      row.quantity = Number(row.quantity);
+      row.rate = Number(row.rate);
+      row.discount = Number(row.discount);
+    }
     try {
       if (page === "parties") {
         const key = customerKey(row.name);
