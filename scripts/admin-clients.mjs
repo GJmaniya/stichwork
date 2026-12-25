@@ -56,10 +56,10 @@ export function groupedBills(records, challan = false) {
     if (!groups.has(key)) groups.set(key,{name,items:[]});
     groups.get(key).items.push(...(doc.items || []).map(item => ({...item,billDate:(challan ? doc.challanDate : doc.billDate) || doc.issueDate || ""})));
   }
-  return [...groups.values()].map(group => `<details class="record"><summary>${escape(group.name)}</summary>
-    <table class="admin-party-products"><thead><tr><th scope="col">Date</th><th scope="col">Product</th><th scope="col">Price</th></tr></thead><tbody>
+  return [...groups.values()].map(group => `<details class="record party-record"><summary><span>${escape(group.name)}</span><span class="party-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="party-table-wrap"><table class="admin-party-products"><thead><tr><th scope="col">Date</th><th scope="col">Product</th><th scope="col">Price</th></tr></thead><tbody>
     ${group.items.map(item => `<tr><td>${escape(item.billDate || "—")}</td><td>${escape(item.description || "—")}</td><td>${escape(Number.isFinite(Number(item.rate)) ? currency.format(Number(item.rate)) : "—")}</td></tr>`).join("")}
-    </tbody></table></details>`).join("");
+    </tbody></table></div></details>`).join("");
 }
 export async function dashboard(message = "") {
   const clients = await readAdminClients();
@@ -70,8 +70,8 @@ export async function dashboard(message = "") {
     const records = client.documents;
     const challans = records.filter(doc => doc.documentType === "challan").length;
     return `<details class="client"><summary><span class="avatar" aria-hidden="true">${escape(Array.from(client.profile?.businessName || client.username)[0] || "•")}</span><span class="identity"><strong>${escape(client.profile?.businessName || client.username)}</strong>${client.profile?.businessName ? `<small>${escape(client.username)}</small>` : ""}</span><span class="client-day">${clientDay(client.createdAt)}</span><span class="counts">${records.length-challans} bills · ${challans} challans</span></summary>
-    <div class="expanded"><h3>Shop profile</h3>${client.profile ? details(client.profile) : "<p>Profile pending</p>"}<h3>Bills by party</h3>${groupedBills(records) || "<p>No bills yet.</p>"}
-    <h3>Challans by party</h3>${groupedBills(records, true) || "<p>No challans yet.</p>"}
+    <div class="expanded"><h3>Shop profile</h3>${client.profile ? details(client.profile) : "<p>Profile pending</p>"}<section class="admin-document-group"><h3>Bills by party</h3>${groupedBills(records) || '<p class="document-group-empty">No bills yet.</p>'}</section>
+    <section class="admin-document-group"><h3>Challans by party</h3>${groupedBills(records, true) || '<p class="document-group-empty">No challans yet.</p>'}</section>
     <details class="danger"><summary>Delete user</summary><form method="post" action="/admin/users/delete">
     <p>This removes access and signs the user out. Billing records are retained.</p>
     <input type="hidden" name="clientId" value="${client.id}"><label>Type ${escape(client.username)} to confirm<input name="confirmation" required autocomplete="off"></label>
