@@ -901,3 +901,7 @@ dialog[open].modal { animation: pop .22s ease-out; }
   #reports-records .records-list td { font-size:13px; }
   .report-invoice h3, .report-invoice-date { margin-inline:16px; }
 }
+
+.payment-delay { color:#bd3028; font-size:12px; font-weight:700; white-space:nowrap; }
+
+.challan-upload { margin:20px 0; }.challan-dropzone { border:2px dashed #adc7b9; border-radius:14px; background:#f4f8f4; text-align:center; padding:24px 16px; }.challan-dropzone.dragging { background:#e0efe5; }.challan-dropzone small { display:block; margin-top:12px; }.challan-upload-selected { padding:14px; margin-top:12px; background:#eef5ef; border-radius:10px; overflow-wrap:anywhere; }.challan-upload-selected>div { display:flex; gap:18px; margin:12px 0; }.challan-upload-error { color:#9c3527; }

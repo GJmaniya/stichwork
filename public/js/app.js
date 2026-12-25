@@ -265,14 +265,24 @@ function salesAction(icon, label, attributes) {
   </button>`;
 }
 
+function paymentDelayDays(date, now = new Date()) {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return 0;
+  const issued = Date.parse(date + "T00:00:00Z");
+  if (!Number.isFinite(issued) || new Date(issued).toISOString().slice(0,10) !== date) return 0;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now).map(p => [p.type,p.value]));
+  const today = Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+  return Math.max(0,Math.floor((today-issued)/86400000)-45);
+}
 function invoiceRow(invoice, type) {
   const id = escapeHtml(invoice.id);
   const paid = getStatus(invoice) === "paid";
+  const delay = type === "invoice" && !paid && getStatus(invoice) !== "draft" ? paymentDelayDays(invoice.billDate || invoice.issueDate) : 0;
   return `<tr>
     <td data-label="Order"><span class="invoice-number">${escapeHtml(type === "challan" ? invoice.challanNumber || invoice.number : invoice.number)}</span></td>
     <td data-label="Customer"><div class="customer-cell"><span class="customer-avatar">${escapeHtml((invoice.customer || "?").trim().charAt(0).toUpperCase())}</span><div><div class="customer-name">${escapeHtml(invoice.customer)}</div></div></div></td>
     <td data-label="Date">${dateLabel(type === "challan" ? invoice.challanDate || invoice.issueDate : invoice.billDate || invoice.issueDate)}</td>
     <td data-label="Amount" class="amount-cell">${money(invoiceTotal(invoice))}</td>
+    ${type === "invoice" ? `<td data-label="Day">${delay ? `<span class="payment-delay" aria-label="${delay} days overdue">Day ${delay}</span>` : "—"}</td>` : ""}
     <td data-label="Payment">${statusBadge(invoice)}</td>
     <td data-label=""><div class="sales-row-actions">
       ${salesAction("print", `Print ${type} ${invoice.number}`, `data-print-document="${type}" data-document-id="${id}"`)}
@@ -322,6 +332,11 @@ byId("manual-invoice").addEventListener("click", () => {
   byId("invoice-source-dialog").close();
   openInvoiceForm();
 });
+document.addEventListener("challan-pdf-imported", event => {
+  byId("invoice-source-dialog").close();
+  openInvoiceForm(null,"invoice",event.detail);
+  showToast("Challan imported. Review the details before saving.");
+});
 function filterChallanOptions() {
   const form = byId("source-picker");
 
@@ -354,7 +369,7 @@ function filterChallanOptions() {
 byId("source-search").addEventListener("input", filterChallanOptions);
 byId("challan-invoice").addEventListener("click", () => {
   const form = byId("source-picker");
-  form.reset();
+  byId("source-search").value = "";
   form.classList.remove("hidden");
   filterChallanOptions();
   byId("source-search").focus();

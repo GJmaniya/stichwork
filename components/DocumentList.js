@@ -17,7 +17,7 @@ export default function DocumentList({challan = false}) {
             </div>
             <div className="table-wrap">
               <table>
-                <thead><tr><th>{challan ? "CHALLAN" : "ORDER"}</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th><th>PAYMENT</th><th></th></tr></thead>
+                <thead><tr><th>{challan ? "CHALLAN" : "ORDER"}</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th>{!challan && <th>DAY</th>}<th>PAYMENT</th><th></th></tr></thead>
                 <tbody id={type + "-all-invoices"}></tbody>
               </table>
               <div className="empty-state hidden" id={type + "-list-empty"}>
