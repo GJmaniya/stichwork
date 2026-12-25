@@ -140,9 +140,10 @@ function documentPdf(pages, copies) {
   const kids = Array.from({length: count * copies}, (_, i) => (firstPage + i) + " 0 R");
   object(2, "<< /Type /Pages /Count " + kids.length + " /Kids [" + kids.join(" ") + "] >>");
   pages.forEach((page, i) => {
-    const jpeg = Uint8Array.from(atob(page.split(",")[1]), c => c.charCodeAt(0));
+    const compact = typeof page === "object";
+    const jpeg = compact ? page.bytes : Uint8Array.from(atob(page.split(",")[1]), c => c.charCodeAt(0));
     const image = 3 + i * 2;
-    object(image, "<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n", jpeg, "\nendstream");
+    object(image, "<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 " + (compact ? "/ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /FlateDecode" : "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode") + " /Length " + jpeg.length + " >>\nstream\n", jpeg, "\nendstream");
     const draw = "q 595 0 0 842 0 0 cm /Sheet Do Q\n";
     object(image + 1, "<< /Length " + draw.length + " >>\nstream\n", draw, "endstream");
     for (let copy = 0; copy < copies; copy++) {
@@ -157,13 +158,50 @@ function documentPdf(pages, copies) {
   return new Blob(chunks, {type: "application/pdf"});
 }
 
-function downloadPdf(pages, copies, type, number) {
-  const url = URL.createObjectURL(documentPdf(pages, copies));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = type + "_" + String(number).replace(/[^\p{L}\p{N}._-]+/gu, "_") + ".pdf";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+async function compactPdfPage(dataUrl) {
+  const image = new Image();
+  image.src = dataUrl;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = 1190;
+  canvas.height = 1684;
+  const ctx = canvas.getContext("2d", {willReadFrequently:true});
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const rgba = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  const stride = Math.ceil(canvas.width / 8);
+  const packed = new Uint8Array(stride * canvas.height);
+  packed.fill(255);
+  for (let y=0;y<canvas.height;y++) {
+    for (let x=0;x<canvas.width;x++) {
+      const pixel=(y*canvas.width+x)*4;
+      const luminance=rgba[pixel]*0.299+rgba[pixel+1]*0.587+rgba[pixel+2]*0.114;
+      if (luminance < 185) packed[y*stride+(x>>3)] &= ~(128>>(x&7));
+    }
+  }
+  const stream = new Blob([packed]).stream().pipeThrough(new CompressionStream("deflate"));
+  return {bytes:new Uint8Array(await new Response(stream).arrayBuffer())};
+}
+
+async function downloadPdf(pages, copies, type, number) {
+  try {
+    const compact = [];
+    for (const page of pages) compact.push(await compactPdfPage(page));
+    const pdf = documentPdf(compact, copies);
+    if (pdf.size > 80 * 1024) {
+      showToast("This document exceeds 80 KB. Split it into smaller documents before downloading.");
+      return;
+    }
+    const url = URL.createObjectURL(pdf);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = type + "_" + String(number).replace(/[^\p{L}\p{N}._-]+/gu, "_") + ".pdf";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch {
+    showToast("Could not prepare the compact PDF. Try again using an up-to-date browser.");
+  }
 }
 
 function invoicePages(invoice, profile) {
