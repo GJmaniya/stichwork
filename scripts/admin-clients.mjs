@@ -47,14 +47,14 @@ export function clientDay(createdAt, now = Date.now()) {
   };
   return "Day " + Math.max(1,Math.floor((day(now)-day(createdAt))/86400000)+1);
 }
-export function groupedBills(records) {
+export function groupedBills(records, challan = false) {
   const groups = new Map();
   const currency = new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR"});
-  for (const doc of records.filter(record => record.documentType !== "challan")) {
-    const name = (doc.customer || doc.deliveryName || "Unnamed party").trim();
+  for (const doc of records.filter(record => challan ? record.documentType === "challan" : record.documentType !== "challan")) {
+    const name = ((challan ? doc.deliveryName || doc.customer : doc.customer || doc.deliveryName) || "Unnamed party").trim();
     const key = name.replace(/\s+/g," ").toLowerCase();
     if (!groups.has(key)) groups.set(key,{name,items:[]});
-    groups.get(key).items.push(...(doc.items || []).map(item => ({...item,billDate:doc.billDate || doc.issueDate || ""})));
+    groups.get(key).items.push(...(doc.items || []).map(item => ({...item,billDate:(challan ? doc.challanDate : doc.billDate) || doc.issueDate || ""})));
   }
   return [...groups.values()].map(group => `<details class="record"><summary>${escape(group.name)}</summary>
     <table class="admin-party-products"><thead><tr><th scope="col">Date</th><th scope="col">Product</th><th scope="col">Price</th></tr></thead><tbody>
@@ -71,9 +71,7 @@ export async function dashboard(message = "") {
     const challans = records.filter(doc => doc.documentType === "challan").length;
     return `<details class="client"><summary><span class="avatar" aria-hidden="true">${escape(Array.from(client.profile?.businessName || client.username)[0] || "•")}</span><span class="identity"><strong>${escape(client.profile?.businessName || client.username)}</strong>${client.profile?.businessName ? `<small>${escape(client.username)}</small>` : ""}</span><span class="client-day">${clientDay(client.createdAt)}</span><span class="counts">${records.length-challans} bills · ${challans} challans</span></summary>
     <div class="expanded"><h3>Shop profile</h3>${client.profile ? details(client.profile) : "<p>Profile pending</p>"}<h3>Bills by party</h3>${groupedBills(records) || "<p>No bills yet.</p>"}
-    <h3>Challans</h3>${records.filter(doc => doc.documentType === "challan").map(doc =>
-      `<details class="record"><summary>Challan #${escape(doc.challanNumber || doc.number)} · ${escape(doc.customer)} · ${escape(doc.challanDate || doc.issueDate)}</summary>${details(doc)}</details>`
-    ).join("") || "<p>No challans yet.</p>"}
+    <h3>Challans by party</h3>${groupedBills(records, true) || "<p>No challans yet.</p>"}
     <details class="danger"><summary>Delete user</summary><form method="post" action="/admin/users/delete">
     <p>This removes access and signs the user out. Billing records are retained.</p>
     <input type="hidden" name="clientId" value="${client.id}"><label>Type ${escape(client.username)} to confirm<input name="confirmation" required autocomplete="off"></label>
