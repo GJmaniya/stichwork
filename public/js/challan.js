@@ -206,7 +206,7 @@ async function downloadPdf(pages, copies, type, number) {
 
 function sharePdf(pages, copies, type, number, customer) {
   try {
-    const safeNumber = String(number).replace(/[^\\p{L}\\p{N}._-]+/gu, "_");
+    const safeNumber = String(number).replace(/[^\p{L}\p{N}._-]+/gu, "_");
     const file = new File([documentPdf(pages, copies)], type + "_" + safeNumber + ".pdf", {type: "application/pdf"});
     const shareData = {
       files: [file],
