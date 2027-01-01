@@ -204,6 +204,28 @@ async function downloadPdf(pages, copies, type, number) {
   }
 }
 
+function sharePdf(pages, copies, type, number, customer) {
+  try {
+    const safeNumber = String(number).replace(/[^\\p{L}\\p{N}._-]+/gu, "_");
+    const file = new File([documentPdf(pages, copies)], type + "_" + safeNumber + ".pdf", {type: "application/pdf"});
+    const shareData = {
+      files: [file],
+      title: "Bill " + number,
+      text: "Hello " + (customer || "") + ", please find bill " + number + " attached."
+    };
+    if (navigator.share && navigator.canShare?.({files: [file]})) {
+      navigator.share(shareData).catch(error => {
+        if (error.name !== "AbortError") showToast("Could not share this bill. Try downloading the PDF instead.");
+      });
+      return;
+    }
+    downloadPdf(pages, copies, type, number);
+    showToast("PDF downloaded. Open WhatsApp and attach it to your customer chat.");
+  } catch {
+    showToast("Could not prepare the PDF for sharing. Try downloading it instead.");
+  }
+}
+
 function invoicePages(invoice, profile) {
   const canvas = document.createElement("canvas");
   canvas.width = 1190;

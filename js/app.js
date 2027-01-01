@@ -519,7 +519,7 @@ function invoiceDetailMarkup(invoice) {
     <div class="detail-actions">
       ${getStatus(invoice) !== "paid" ? `<button class="button button-soft" type="button" data-mark-paid="${escapeHtml(invoice.id)}">✓ Mark bill paid</button>` : ""}
       ${invoice.documentType !== "invoice" ? `<button class="button button-outline" type="button" data-print-document="challan" data-document-id="${escapeHtml(invoice.id)}">Print delivery challan</button><button class="button button-primary" type="button" data-download-challan="${escapeHtml(invoice.id)}">Download Challan</button>` : ""}
-      ${invoice.documentType !== "challan" ? `<button class="button button-primary" type="button" data-print-document="invoice" data-document-id="${escapeHtml(invoice.id)}">Print tax invoice</button><button class="button button-primary" type="button" data-download-invoice="${escapeHtml(invoice.id)}">Download Invoice</button>` : ""}
+      ${invoice.documentType !== "challan" ? `<button class="button button-soft" type="button" data-share-invoice="${escapeHtml(invoice.id)}">Send bill on WhatsApp</button><button class="button button-primary" type="button" data-print-document="invoice" data-document-id="${escapeHtml(invoice.id)}">Print tax invoice</button><button class="button button-primary" type="button" data-download-invoice="${escapeHtml(invoice.id)}">Download Invoice</button>` : ""}
       <button class="button button-danger" type="button" data-delete-invoice="${escapeHtml(invoice.id)}">Delete</button>
     </div>`;
 }
@@ -652,6 +652,7 @@ document.addEventListener("click", (event) => {
   const openButton = event.target.closest("[data-open-invoice]");
   const paidButton = event.target.closest("[data-mark-paid]");
   const printButton = event.target.closest("[data-print-document]");
+  const shareButton = event.target.closest("[data-share-invoice]");
   const deleteButton = event.target.closest("[data-delete-invoice]");
   const editButton = event.target.closest("[data-edit-order]");
   if (openButton) openInvoice(openButton.dataset.openInvoice);
@@ -660,6 +661,10 @@ document.addEventListener("click", (event) => {
   if (invoiceDownload) {
     const invoice = invoices.find(item => item.id === invoiceDownload.dataset.downloadInvoice);
     if (invoice) downloadPdf(invoicePages(invoice, getProfile()), 1, "Invoice", invoice.billNumber || invoice.number);
+  }
+  if (shareButton) {
+    const invoice = invoices.find(item => item.id === shareButton.dataset.shareInvoice);
+    if (invoice) sharePdf(invoicePages(invoice, getProfile()), 1, "Invoice", invoice.billNumber || invoice.number, invoice.customer);
   }
   const downloadButton = event.target.closest("[data-download-challan]");
   if (downloadButton) {
